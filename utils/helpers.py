@@ -2,6 +2,7 @@
 import streamlit as st
 
 def inject_global_css(path: Path):
+    # Inject the project's stylesheet without globally altering layout spacing.
     st.markdown(f"<style>{path.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 
 def render_sidebar(root):
@@ -20,8 +21,17 @@ def render_sidebar(root):
 def active_filters(): return st.session_state.get("filters", {})
 def render_header(title, subtitle, data):
     left, right = st.columns([5, 1])
-    with left: st.markdown(f"<div class='page-heading'><h1><span>☰</span>{title}</h1><p>{subtitle}</p></div>", unsafe_allow_html=True)
-    with right: st.download_button("⇩  Download Report", data.to_csv(index=False).encode(), "filtered_retail_sales.csv", "text/csv", use_container_width=True)
+    # Add internal left padding to the header container so the title has breathing room.
+    with left:
+        # Add internal left padding and a small top padding so the header block moves downward.
+        st.markdown(
+            f"<div class='page-heading' style='padding-left:28px;padding-top:24px;'><h1><span>☰</span>{title}</h1><p>{subtitle}</p></div>",
+            unsafe_allow_html=True,
+        )
+    with right:
+        # Match the header top offset so the download button stays vertically aligned with the title.
+        st.markdown("<div style='padding-top:24px'></div>", unsafe_allow_html=True)
+        st.download_button("⇩  Download Report", data.to_csv(index=False).encode(), "filtered_retail_sales.csv", "text/csv", use_container_width=True)
 def chart_card(title, figure):
     st.markdown(f"<div class='chart-shell'><div class='chart-title'>{title}<span>⋮</span></div>", unsafe_allow_html=True)
     st.plotly_chart(figure, use_container_width=True, config={"displaylogo": False})

@@ -18,11 +18,14 @@ def page_header(title: str, subtitle: str) -> None:
 
     left, right = st.columns([5, 1])
     with left:
+        # Add internal left padding and a small top padding so the header block moves downward.
         st.markdown(
-            f"<div class='page-heading'><h1><span>☰</span>{title}</h1><p>{subtitle}</p></div>",
+            f"<div class='page-heading' style='padding-left:28px;padding-top:24px;'><h1><span>☰</span>{title}</h1><p>{subtitle}</p></div>",
             unsafe_allow_html=True,
         )
     with right:
+        # Match the header top offset so the download button stays vertically aligned with the title.
+        st.markdown("<div style='padding-top:24px'></div>", unsafe_allow_html=True)
         st.download_button(
             "⇩  Download Report",
             data.to_csv(index=False).encode("utf-8"),
